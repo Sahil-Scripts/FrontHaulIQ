@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>FronthaulIQ Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: white;
+            margin: 20px;
+        }
+
+        .card {
+            background: #1e1e1e;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 8px;
+            display: inline-block;
+            min-width: 200px;
+        }
+
+        h1 {
+            color: #00d4ff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>FronthaulIQ - Telecom Intelligence Dashboard</h1>
+
+    <div id="kpis"></div>
+
+    <div id="chart" style="width:100%;height:500px;"></div>
+
+    <script>
+
+        async function loadData() {
+
+            const response = await fetch('/capacity/');
+            const data = await response.json();
+
+            const linkName = Object.keys(data)[0];
+            const linkData = data[linkName];
+
+            // KPIs
+            document.getElementById("kpis").innerHTML = `
+        <div class="card"><h3>Link</h3><p>${linkName}</p></div>
+        <div class="card"><h3>Peak (Gbps)</h3><p>${linkData.peak_gbps.toFixed(2)}</p></div>
+        <div class="card"><h3>P99 (Gbps)</h3><p>${linkData.p99_gbps.toFixed(2)}</p></div>
+        <div class="card"><h3>Recommended Capacity</h3>
+            <p>${linkData.no_buffer_observed.recommended_capacity_gbps.toFixed(2)} Gbps</p>
+        </div>
+    `;
+
+            // Fake traffic curve (since backend not returning raw timeseries yet)
+            const peak = linkData.peak_gbps;
+            const x = [];
+            const y = [];
+
+            for (let i = 0; i < 100; i++) {
+                x.push(i);
+                y.push(peak * (0.8 + 0.2 * Math.random()));
+            }
+
+            const trace = {
+                x: x,
+                y: y,
+                type: 'scatter',
+                mode: 'lines',
+                line: { color: '#00d4ff' }
+            };
+
+            Plotly.newPlot('chart', [trace], {
+                title: 'Aggregated Link Traffic (Simulated View)',
+                paper_bgcolor: '#111',
+                plot_bgcolor: '#111',
+                font: { color: 'white' }
+            });
+        }
+
+        loadData();
+
+    </script>
+
+</body>
+
+</html>
